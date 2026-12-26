@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090d18">
+<title>Tic Tac Toe</title>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#121a2b;--panel2:#182338;--line:#283650;--text:#f4f7ff;--muted:#98a7c2;--x:#69d7ff;--o:#ff8db5;--accent:#a78bfa}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#24345a 0,transparent 48%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial;display:grid;place-items:center;padding:22px}
+.app{width:min(100%,470px)}header{text-align:center;margin-bottom:24px}.eyebrow{color:var(--accent);font-size:.72rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase}h1{font-size:clamp(2.2rem,9vw,3.4rem);letter-spacing:-.06em;margin:8px 0 4px}h1 span{color:var(--x)}.subtitle{color:var(--muted);margin:0;font-size:.94rem}
+.panel{background:linear-gradient(155deg,rgba(24,35,56,.97),rgba(15,23,39,.97));border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 24px 70px #0007}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#0b1220;padding:5px;border-radius:14px;margin-bottom:18px}.tab{border:0;background:transparent;color:var(--muted);padding:12px 8px;border-radius:10px;font-weight:750;cursor:pointer}.tab.active{background:#263754;color:white;box-shadow:inset 0 0 0 1px #3b5277}
+.scoreboard{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-bottom:18px}.score{background:#0d1524;border:1px solid var(--line);border-radius:15px;text-align:center;padding:12px 6px}.score .label{font-size:.75rem;color:var(--muted);font-weight:700}.score .value{font-size:1.65rem;font-weight:850;margin-top:3px}.score.x .value{color:var(--x)}.score.o .value{color:var(--o)}
+.status{display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;margin:0 0 14px;color:#dce6fa;font-weight:750;text-align:center}.status .symbol{font-size:1.25rem;color:var(--x)}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:350px;margin:0 auto 18px}.cell{aspect-ratio:1;border:1px solid #2b3b58;border-radius:17px;background:linear-gradient(145deg,#1a2941,#111c30);color:white;font-size:clamp(2.6rem,12vw,4.1rem);font-weight:850;cursor:pointer;display:grid;place-items:center;transition:transform .14s,border-color .14s,background .14s;box-shadow:inset 0 1px #ffffff09}.cell:not(:disabled):hover{transform:translateY(-2px);border-color:#7186b0;background:#223451}.cell:disabled{cursor:default}.cell.x{color:var(--x);text-shadow:0 0 22px #69d7ff55}.cell.o{color:var(--o);text-shadow:0 0 22px #ff8db555}.cell.win{background:#29395a;border-color:var(--accent);box-shadow:0 0 0 2px #a78bfa33,0 0 25px #a78bfa22}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:1px solid var(--line);border-radius:13px;padding:13px 12px;background:#1b2941;color:var(--text);font-weight:800;cursor:pointer}.btn.primary{background:linear-gradient(120deg,#8b75ed,#6b8df5);border:0;color:white}.btn:hover{filter:brightness(1.12)}.settings{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:17px 2px 0;color:var(--muted);font-size:.86rem}.select{background:#0d1524;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:9px 10px;font:inherit}.hint{text-align:center;color:#71819e;font-size:.76rem;margin:17px 0 0}.hidden{display:none!important}
+@media(max-width:390px){body{padding:12px}.panel{padding:14px;border-radius:19px}.board{gap:7px}.cell{border-radius:13px}.score{padding:10px 4px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header><div class="eyebrow">THE CLASSIC GAME</div><h1>TIC <span>TAC</span> TOE</h1><p class="subtitle">Three in a row. Outsmart your opponent.</p></header>
+<section class="panel" aria-label="Tic Tac Toe game">
+<div class="tabs" role="tablist" aria-label="Game mode">
+<button class="tab active" id="computerTab" role="tab" aria-selected="true">Vs Computer</button>
+<button class="tab" id="localTab" role="tab" aria-selected="false">2 Players</button>
+</div>
+<div class="scoreboard">
+<div class="score x"><div class="label" id="xLabel">YOU · X</div><div class="value" id="xScore">0</div></div>
+<div class="score"><div class="label">DRAWS</div><div class="value" id="drawScore">0</div></div>
+<div class="score o"><div class="label" id="oLabel">CPU · O</div><div class="value" id="oScore">0</div></div>
+</div>
+<p class="status" id="status" aria-live="polite"><span class="symbol">✕</span><span>Your turn</span></p>
+<div class="board" id="board" role="group" aria-label="Game board">
+<button class="cell" aria-label="Row 1 column 1" data-i="0"></button><button class="cell" aria-label="Row 1 column 2" data-i="1"></button><button class="cell" aria-label="Row 1 column 3" data-i="2"></button>
+<button class="cell" aria-label="Row 2 column 1" data-i="3"></button><button class="cell" aria-label="Row 2 column 2" data-i="4"></button><button class="cell" aria-label="Row 2 column 3" data-i="5"></button>
+<button class="cell" aria-label="Row 3 column 1" data-i="6"></button><button class="cell" aria-label="Row 3 column 2" data-i="7"></button><button class="cell" aria-label="Row 3 column 3" data-i="8"></button>
+</div>
+<div class="actions"><button class="btn primary" id="newGame">↻ New game</button><button class="btn" id="resetScores">Reset scores</button></div>
+<div class="settings"><label for="difficulty">Computer difficulty</label><select class="select" id="difficulty"><option value="hard">Unbeatable</option><option value="easy">Easy</option></select></div>
+</section>
+<p class="hint">Made for quick matches · No sign-up · Works offline</p>
+</main>
+<script>
+(() => {
+ const $ = id => document.getElementById(id);
+ const cells = [...document.querySelectorAll('.cell')];
+ const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+ let board = Array(9).fill(''), turn = 'X', mode = 'computer', over = false;
+ let scores = {X:0,O:0,D:0};
+ const winningLine = b => wins.find(line => line.every(i => b[i] && b[i] === b[line[0]]));
+ const result = b => winningLine(b) ? b[winningLine(b)[0]] : b.every(Boolean) ? 'D' : null;
+ function setStatus(message, symbol='') { $('status').innerHTML = (symbol ? `<span class="symbol">${symbol}</span>` : '') + `<span>${message}</span>`; }
+ function render(){
+   cells.forEach((cell,i)=>{cell.textContent=board[i];cell.className='cell'+(board[i]?' '+board[i].toLowerCase():'');cell.disabled=!!board[i]||over||(mode==='computer'&&turn==='O');cell.setAttribute('aria-label',`Row ${Math.floor(i/3)+1} column ${i%3+1}: ${board[i]||'empty'}`);});
+   $('xScore').textContent=scores.X;$('oScore').textContent=scores.O;$('drawScore').textContent=scores.D;
+   $('xLabel').textContent=mode==='computer'?'YOU · X':'PLAYER 1 · X';$('oLabel').textContent=mode==='computer'?'CPU · O':'PLAYER 2 · O';
+ }
+ function finish(){
+   const r=result(board); if(!r)return false; over=true;
+   if(r==='D'){scores.D++;setStatus("It's a draw!");}
+   else {scores[r]++;setStatus(mode==='computer'?(r==='X'?'You win! 🎉':'Computer wins!'):(r==='X'?'Player 1 wins! 🎉':'Player 2 wins!'),r==='X'?'✕':'○');
+     winningLine(board).forEach(i=>cells[i].classList.add('win'));
+   }
+   render(); return true;
+ }
+ function newGame(){board=Array(9).fill('');turn='X';over=false;setStatus(mode==='computer'?'Your turn':'Player 1, your turn','✕');render();}
+ function minimax(b, player){
+   const r=result(b);if(r==='O')return {score:10};if(r==='X')return {score:-10};if(r==='D')return {score:0};
+   let best={score:player==='O'?-Infinity:Infinity,index:-1};
+   for(let i=0;i<9;i++)if(!b[i]){b[i]=player;const score=minimax(b,player==='O'?'X':'O').score;b[i]='';
+     if((player==='O'&&score>best.score)||(player==='X'&&score<best.score))best={score,index:i};}
+   return best;
+ }
+ function cpuMove(){
+   if(over||mode!=='computer'||turn!=='O')return;
+   let move;
+   if($('difficulty').value==='easy'){const free=board.map((v,i)=>v?null:i).filter(v=>v!==null);move=free[Math.floor(Math.random()*free.length)];}
+   else move=minimax(board,'O').index;
+   if(move!==-1&&move!==undefined){board[move]='O';if(!finish()){turn='X';setStatus('Your turn','✕');render();}}
+ }
+ function play(i){
+   if(over||board[i]||(mode==='computer'&&turn!=='X'))return;
+   board[i]=turn;if(finish())return;
+   turn=turn==='X'?'O':'X';
+   if(mode==='computer'){setStatus('Computer is thinking…','○');render();setTimeout(cpuMove,300);}
+   else {setStatus(turn==='X'?'Player 1, your turn':'Player 2, your turn',turn==='X'?'✕':'○');render();}
+ }
+ cells.forEach(cell=>cell.addEventListener('click',()=>play(Number(cell.dataset.i))));
+ function setMode(next){mode=next;$('computerTab').classList.toggle('active',mode==='computer');$('localTab').classList.toggle('active',mode==='local');$('computerTab').setAttribute('aria-selected',mode==='computer');$('localTab').setAttribute('aria-selected',mode==='local');$('difficulty').disabled=mode==='local';$('difficulty').style.opacity=mode==='local'?'.4':'1';newGame();}
+ $('computerTab').addEventListener('click',()=>setMode('computer'));$('localTab').addEventListener('click',()=>setMode('local'));
+ $('newGame').addEventListener('click',newGame);
+ $('resetScores').addEventListener('click',()=>{scores={X:0,O:0,D:0};newGame();});
+ $('difficulty').addEventListener('change',newGame);
+ render();
+})();
+</script>
+</body>
+</html>
